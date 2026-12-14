@@ -5,7 +5,10 @@
     "pattern": "\\bcertain amount\\b",
     "definition": "NT$500,000 (including the foreign currency equivalent thereof)",
     "defined_in": "2",
-    "zh": "一定金額：指新臺幣五十萬元（含等值外幣）"
+    "zh": "一定金額：指新臺幣五十萬元（含等值外幣）",
+    "zh_term": "一定金額",
+    "zh_pattern": "一定金額",
+    "zh_definition": "新臺幣五十萬元（含等值外幣）"
   },
   {
     "pcode": "G0380252",
@@ -14,7 +17,10 @@
     "definition": "50 electronic stored value cards",
     "defined_in": "2",
     "zh": "一定數量：指五十張儲值卡",
-    "note": "The English translation of Article 3 says 'a certain number'; the Chinese uses 一定數量 in both places, so both spellings map to the same definition."
+    "note": "The English translation of Article 3 says 'a certain number'; the Chinese uses 一定數量 in both places, so both spellings map to the same definition.",
+    "zh_term": "一定數量",
+    "zh_pattern": "一定數量",
+    "zh_definition": "五十張儲值卡"
   },
   {
     "pcode": "I0030047",
@@ -23,6 +29,10 @@
     "definition": "the Ministry of Justice",
     "defined_in": "2",
     "zh": "本法之主管機關為法務部",
-    "note": "Excludes 'central competent authority (in charge of the relevant industry)', which is a different body."
+    "note": "Excludes 'central competent authority (in charge of the relevant industry)', which is a different body.",
+    "zh_term": "主管機關",
+    "zh_pattern": "(?<!目的事業)主管機關",
+    "zh_definition": "法務部",
+    "zh_note": "排除「目的事業主管機關」：那是各業別的主管機關（例如金管會），不是法務部。"
   }
 ]

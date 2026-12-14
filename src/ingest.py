@@ -1,8 +1,11 @@
-"""把 data/raw/*_en.md 的法規切成條文塊、產生 embedding，存到 data/chunks.jsonl。
+"""把 data/raw/*_<lang>.md 的法規切成條文塊、產生 embedding，存到 data/chunks_<lang>.jsonl。
 
 用法：
-    python src/ingest.py              # 切塊 + embedding（需要先 az login）
-    python src/ingest.py --dry-run    # 只切塊、印統計，不呼叫 API
+    python src/ingest.py                  # 中文原文（預設），需要先 az login
+    python src/ingest.py --lang en        # 英文譯本（只用來比較，見 docs/decisions/0012）
+    python src/ingest.py --dry-run        # 只切塊、印統計，不呼叫 API
+
+中文 .md 由 src/pdf_to_md.py 從官方 PDF 轉出。
 """
 import argparse
 import json
@@ -13,9 +16,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # 讓 `from src import ...` 找得到
 
 RAW_DIR = Path("data/raw")
-OUT_FILE = Path("data/chunks.jsonl")
 GLOSSARY_FILE = Path("data/glossary.json")
-MAX_CHARS = 2000          # 超過這個長度的條文，依段落再拆
+# 超過這個長度的條文，依段落再拆。中文比英文精簡：同一批條文，中文約 2.8 萬字、英文約 12.6 萬字元，
+# 所以中文的上限按比例縮小，讓每塊裝的內容量接近，比較中英文時才不會混進「塊的大小不同」這個因素。
+MAX_CHARS = {"en": 2000, "zh": 450}
 BATCH = 16                # 一次送幾塊去做 embedding
 
 
@@ -44,7 +48,7 @@ def split_articles(text):
     return pairs
 
 
-def split_long(body, max_chars=MAX_CHARS):
+def split_long(body, max_chars):
     """條文太長時，依空行（段落）切開，再把相鄰段落湊到不超過 max_chars。
 
     為什麼不每 2000 字硬切：會把一句話或一款規定切成兩半，
@@ -73,7 +77,25 @@ def load_glossary():
     return json.loads(GLOSSARY_FILE.read_text(encoding="utf-8"))
 
 
-def inject_definitions(chunk, glossary):
+# 各語言的格式：條文標題、定義區塊的標題與每一行
+FORMATS = {
+    "en": {"heading": "{title}, Article {article}",
+           "defs_header": "[Definitions referenced above, from {title}]",
+           "def_line": '- "{term}" (Article {article}): {definition}'},
+    "zh": {"heading": "{title} 第 {article} 條",
+           "defs_header": "[上文用語的定義，出自{title}]",
+           "def_line": "- 「{term}」（第 {article} 條）：{definition}"},
+}
+
+
+def glossary_for(lang, glossary):
+    """把定義表轉成該語言的欄位：英文用 term/pattern/definition，中文用 zh_ 開頭的欄位。"""
+    prefix = "" if lang == "en" else f"{lang}_"
+    return [{"pcode": g["pcode"], "defined_in": g["defined_in"], "term": g[prefix + "term"],
+             "pattern": g[prefix + "pattern"], "definition": g[prefix + "definition"]} for g in glossary]
+
+
+def inject_definitions(chunk, glossary, fmt):
     """定義注入：條文只寫「一定金額」，數字寫在第 2 條 → 把定義接在這塊後面。
 
     - chunk["text"] 保持原文：引用、顯示給使用者看的都是原文。
@@ -90,21 +112,21 @@ def inject_definitions(chunk, glossary):
         return
     lines = []
     for g in used:
-        lines.append(f'- "{g["term"]}" (Article {g["defined_in"]}): {g["definition"]}')
+        lines.append(fmt["def_line"].format(term=g["term"], article=g["defined_in"], definition=g["definition"]))
         key = f'{g["pcode"]}-{g["defined_in"]}'
         if key not in chunk["injected_from"]:
             chunk["injected_from"].append(key)
-    chunk["context_text"] += (f"\n\n[Definitions referenced above, from {chunk['title']}]\n"
-                              + "\n".join(lines))
+    chunk["context_text"] += "\n\n" + fmt["defs_header"].format(title=chunk["title"]) + "\n" + "\n".join(lines)
 
 
-def build_chunks():
+def build_chunks(lang="zh"):
+    fmt = FORMATS[lang]
     chunks = []
-    for path in sorted(RAW_DIR.glob("*_en.md")):
+    for path in sorted(RAW_DIR.glob(f"*_{lang}.md")):
         text = path.read_text(encoding="utf-8")
         meta = parse_header(text.splitlines())
         for article_no, body in split_articles(text):
-            pieces = split_long(body)
+            pieces = split_long(body, MAX_CHARS[lang])
             for n, piece in enumerate(pieces, start=1):
                 chunk_id = f"{meta['pcode']}-art-{article_no}"
                 if len(pieces) > 1:
@@ -116,12 +138,13 @@ def build_chunks():
                     "article": article_no,
                     "part": n,
                     "source": meta.get("source", ""),
+                    "lang": lang,
                     # 前面加「法規名稱 + 條號」，embedding 才知道這段屬於哪部法
-                    "text": f"{meta['title']}, Article {article_no}\n\n{piece}",
+                    "text": fmt["heading"].format(title=meta["title"], article=article_no) + f"\n\n{piece}",
                 })
-    glossary = load_glossary()
+    glossary = glossary_for(lang, load_glossary())
     for c in chunks:
-        inject_definitions(c, glossary)
+        inject_definitions(c, glossary, fmt)
     return chunks
 
 
@@ -143,10 +166,12 @@ def embed_all(chunks):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--lang", choices=["zh", "en"], default="zh", help="zh：中文原文（具法律效力）；en：英文譯本")
     parser.add_argument("--dry-run", action="store_true", help="只切塊，不呼叫 API")
     args = parser.parse_args()
+    out_file = Path(f"data/chunks_{args.lang}.jsonl")
 
-    chunks = build_chunks()
+    chunks = build_chunks(args.lang)
     lengths = [len(c["text"]) for c in chunks]
     print(f"{len(chunks)} 塊，平均 {sum(lengths) // len(lengths)} 字元，最長 {max(lengths)} 字元")
     injected = [c for c in chunks if c["injected_from"]]
@@ -161,10 +186,10 @@ def main():
         return
 
     embed_all(chunks)
-    with OUT_FILE.open("w", encoding="utf-8") as f:
+    with out_file.open("w", encoding="utf-8") as f:
         for c in chunks:
             f.write(json.dumps(c, ensure_ascii=False) + "\n")   # JSONL：一行一塊
-    print(f"已寫入 {OUT_FILE}")
+    print(f"已寫入 {out_file}")
 
 
 if __name__ == "__main__":
