@@ -35,6 +35,23 @@ One change at a time, 3 runs of 60 questions each, same judge and rubric:
 
 Watch especially: retrieval hit rate on the 35 English questions (now cross-lingual), and the translation-slip questions above.
 
+## Results so far
+
+**Step 1, English index (baseline), rubric judge, 3 runs** (`20261214-161923`, `-162652`, `-163441`):
+
+| Metric | Run 1 | Run 2 | Run 3 | Mean |
+|---|---|---|---|---|
+| Retrieval hit rate | 0.920 | 0.920 | 0.920 | 0.920 |
+| Answer accuracy | 0.714 | 0.679 | 0.714 | **0.702** |
+| Citation accuracy | 0.942 | 0.942 | 0.904 | 0.929 |
+| Correct refusal rate | 1.0 | 1.0 | 1.0 | 1.0 (4 questions) |
+| False refusal rate | 0.071 | 0.071 | 0.071 | 0.071 |
+| p95 latency | 5.4 s | 7.2 s | 5.4 s | |
+
+Accuracy is lower than the earlier 0.786–0.839 because the judge now applies the compliance rubric, not because the system changed.
+
+Step 2 (Chinese index) not run yet.
+
 ## Revisit when
 
 Results are in; then record the decision and the numbers here.
