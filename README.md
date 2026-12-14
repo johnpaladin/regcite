@@ -18,12 +18,17 @@ Full discovery notes: [docs/requirements.md](docs/requirements.md).
 
 | Metric | Target | Current | |
 |---|---|---|---|
-| Retrieval hit rate | ≥ 0.90 | TBD | |
-| Answer accuracy | ≥ 0.85 | TBD | |
-| Citation accuracy | ≥ 0.95 | TBD | |
-| Correct refusal rate | ≥ 0.95 | TBD | |
-| Unauthorized-document leak rate (v2) | 0 | TBD | |
-| p95 latency | ≤ 5 s | TBD | |
+| Retrieval hit rate | ≥ 0.90 | 0.920 | ✅ |
+| Answer accuracy | ≥ 0.85 | 0.839 | ❌ |
+| Citation accuracy | ≥ 0.95 | 0.962 | ✅ |
+| Correct refusal rate | ≥ 0.95 | 1.000 | ✅ |
+| Unauthorized-document leak rate (v2) | 0 | not built yet | |
+| p95 latency | ≤ 5 s | 6.1 s | ❌ |
+
+Baseline 2026-12-14: `chat-terra` answers, `chat-terra` judge, top-5 retrieval
+([summary](eval/results/20261214-151226-summary.json)).
+The same code scored 0.786 accuracy on 2026-12-10 with identical retrieval on 57/60 questions,
+so a single run moves by about ±5 points: one run is not enough to claim an improvement.
 
 How each change moved these numbers: [docs/eval-report.md](docs/eval-report.md).
 
