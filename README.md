@@ -30,7 +30,7 @@ Baseline 2026-12-14: `chat-terra` answers, `chat-terra` judge, top-5 retrieval
 The same code scored 0.786 accuracy on 2026-12-10 with identical retrieval on 57/60 questions,
 so a single run moves by about ±5 points: one run is not enough to claim an improvement.
 
-How each change moved these numbers: [docs/eval-report.md](docs/eval-report.md).
+How each change moved these numbers: see the evidence in each [decision record](docs/decisions/README.md).
 
 ## Architecture
 
@@ -42,45 +42,45 @@ Entra ID user ──> Container Apps (FastAPI /ask, managed identity)
                     └─> answer + citations, or the fixed refusal sentence
 ```
 
-No API keys anywhere: `az login` locally, managed identity in Azure, OIDC from GitHub Actions.
+No API keys anywhere: `az login` locally; managed identity in Azure and OIDC from GitHub Actions once deployed.
 
 ## Key decisions
 
-Each has its own record in [docs/decisions/](docs/decisions/): context, options, choice, evidence, when to revisit.
+Each has its own record in [docs/decisions/](docs/decisions/README.md): context, options, choice, evidence, when to revisit.
 
 1. Define success metrics and a golden set before choosing a model
 2. Inject definitions into chunks (definition questions 1/6 → 6/6)
-3. Enforce the refusal language in code, not in the prompt (0.75 → 1.0)
-4. Retrieve 5 chunks, not 3 (false refusals 2 → 0, +37% cost per question)
+3. Enforce the refusal language in code, not in the prompt (refusals 3/4 → 4/4)
+4. Retrieve 5 chunks, not 3 (false refusals 2/18 → 0/18 on the CI subset, +49% input tokens)
 5. No vector database while the corpus is 105 chunks; add a filterable index only when role filtering requires it
 6. Calibrate the LLM judge against human labels (the same answers scored 0.911 vs 0.839 under two judges)
 7. Data residency: where each call is processed, and what the deployment type actually guarantees
 8. GHCR instead of ACR: ~NT$160/month saved on a NT$350/month budget
-9. Migrated GCP → Azure; the eval set proved quality didn't drop
+9. Migrated GCP → Azure, re-measured on the same golden set
 
 ## Run it
 
 ```bash
-# local (needs `az login` and access to a Foundry resource)
-export AZURE_OPENAI_ENDPOINT=https://<resource>.openai.azure.com
-uvicorn src.api:app --reload
+# local (needs `az login` and a role on a Foundry resource with the three deployments)
+export AZURE_OPENAI_ENDPOINT=https://<resource>.cognitiveservices.azure.com
+uvicorn src.api:app --reload          # then open http://localhost:8000/docs
 
-# eval
-python eval/run_eval.py --questions eval/golden.jsonl
+# eval: all 60 questions, or the 20-question CI subset with pass/fail gates
+python eval/run_eval.py
+python eval/run_eval.py --ids-file eval/ci_ids.txt --ci
 
-# deploy everything to Azure
-./infra/deploy.sh
+# deploy to Azure: planned (infra/)
 ```
 
 ## Repo map
 
 | Path | What |
 |---|---|
-| `src/rag/` | retrieval, prompt, generation, access filtering |
+| `src/rag/` | retrieval, prompt, generation (role filtering planned for v2) |
 | `src/api.py` | HTTP layer only |
-| `eval/` | golden set, runner, judge calibration |
-| `infra/` | reproducible Azure setup |
-| `docs/` | requirements, decisions, eval report |
+| `eval/` | golden set, runner, results (judge calibration planned) |
+| `infra/` | reproducible Azure setup (planned) |
+| `docs/` | requirements, decision records |
 
 History: the lab-notebook version of this project lives in the archived
 [aml-compliance-assistant](https://github.com/johnpaladin/aml-compliance-assistant) repo.
