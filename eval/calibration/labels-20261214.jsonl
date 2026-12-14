@@ -1,0 +1,20 @@
+{"id": "q001", "answers_from": "20261208-162433.jsonl", "correct": false, "citations_supported": true, "note": "Says 'above NT$500,000'; the threshold is NT$500,000 or more (一定金額以上).", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}
+{"id": "q003", "answers_from": "20261208-162433.jsonl", "correct": true, "citations_supported": true, "note": "", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}
+{"id": "q004", "answers_from": "20261208-162433.jsonl", "correct": true, "citations_supported": true, "note": "", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}
+{"id": "q005", "answers_from": "20261208-162433.jsonl", "correct": true, "citations_supported": true, "note": "", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}
+{"id": "q006", "answers_from": "20261208-162433.jsonl", "correct": true, "citations_supported": true, "note": "", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}
+{"id": "q007", "answers_from": "20261208-162433.jsonl", "correct": false, "citations_supported": true, "note": "Says 'not exceeding NT$100 million' for the reduced penalty; the Chinese text says 未達 (under), which excludes exactly NT$100 million. Missed in the first labeling pass; caught by the judge with the 2026-12-14 rubric.", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}
+{"id": "q008", "answers_from": "20261208-162433.jsonl", "correct": true, "citations_supported": true, "note": "", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}
+{"id": "q009", "answers_from": "20261208-162433.jsonl", "correct": true, "citations_supported": true, "note": "", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}
+{"id": "q011", "answers_from": "20261208-162433.jsonl", "correct": true, "citations_supported": true, "note": "", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}
+{"id": "q014", "answers_from": "20261208-162433.jsonl", "correct": true, "citations_supported": true, "note": "", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}
+{"id": "q019", "answers_from": "20261208-162433.jsonl", "correct": true, "citations_supported": true, "note": "", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}
+{"id": "q023", "answers_from": "20261208-162433.jsonl", "correct": true, "citations_supported": true, "note": "", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}
+{"id": "q025", "answers_from": "20261208-162433.jsonl", "correct": false, "citations_supported": true, "note": "Omits that withdrawals, transfers and other dispositions are prohibited (key fact).", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}
+{"id": "q028", "answers_from": "20261208-162433.jsonl", "correct": false, "citations_supported": true, "note": "Uses 糾正 for the legal measure 告誡.", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}
+{"id": "q031", "answers_from": "20261208-162433.jsonl", "correct": false, "citations_supported": false, "note": "Item 5 turns 'payments collected on behalf of a third party' into 代收第三人操作之款項, changing the transaction type.", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}
+{"id": "q044", "answers_from": "20261208-162433.jsonl", "correct": true, "citations_supported": true, "note": "", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}
+{"id": "q045", "answers_from": "20261208-162433.jsonl", "correct": false, "citations_supported": true, "note": "Writes 交易或投遞管道; the regulation says 交易或支付管道 (translation of 'delivery channels').", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}
+{"id": "q048", "answers_from": "20261208-162433.jsonl", "correct": true, "citations_supported": true, "note": "", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}
+{"id": "q056", "answers_from": "20261208-162433.jsonl", "correct": false, "citations_supported": true, "note": "Says the fine is imposed along with imprisonment; 得併科 makes it optional.", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}
+{"id": "q058", "answers_from": "20261208-162433.jsonl", "correct": true, "citations_supported": true, "note": "", "labeled_by": "claude-prelabel", "rubric": "2026-12-14"}

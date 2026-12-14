@@ -84,6 +84,19 @@ Grade strictly:
 - "citations_supported" is true only if every bracketed citation like [1] points to an
   excerpt that actually supports the sentence it is attached to, and the answer has at
   least one citation.
+
+Compliance rules (the reference answer follows the authoritative Chinese text):
+- Thresholds: "NT$X or more" / "X 以上" includes X; "above X" / "超過 X" excludes it.
+  Getting this wrong for a key fact makes the answer incorrect.
+- Legal effect: changing whether a penalty or measure is mandatory or optional
+  (e.g. "may also be fined" vs "shall also be fined"), or changing who it applies to,
+  makes the answer incorrect.
+- Legal terms: naming a legal measure with a different legal term (e.g. 糾正 instead of
+  告誡) makes the answer incorrect, even if the meaning seems close.
+- Paraphrase that changes the scope or type of a transaction or obligation is incorrect.
+- A citation is supported when the excerpt contains the information the sentence relies
+  on. It does not need to repeat the sentence word for word, and a sentence may combine
+  an excerpt with a definition attached to that excerpt.
 """
 
 # judge 一定要回固定格式的 JSON，程式才算得了分
