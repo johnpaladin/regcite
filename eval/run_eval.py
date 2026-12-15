@@ -299,6 +299,20 @@ def summarize(rows, k, use_judge, cfg):
             "answer_accuracy": rate([r.get("correct") for r in rs]) if use_judge else None,
         }
 
+    # 中英文題分開看，整體分數會蓋掉其中一種語言的退步（docs/decisions/0012：中文題是主指標）
+    by_language = {}
+    for lang in ("zh", "en"):
+        rs = [r for r in answerable if r["lang"] == lang]
+        if not rs:
+            continue
+        by_language[lang] = {
+            "n": len(rs),
+            "retrieval_hit_rate": rate([r["retrieval_recall"] for r in rs]),
+            "answer_accuracy": rate([r.get("correct") for r in rs]) if use_judge else None,
+            "citation_accuracy": rate([r.get("citations_supported") for r in rs if not r["refused"]]) if use_judge else None,
+            "false_refusal_rate": rate([r["refused"] for r in rs]),
+        }
+
     passed = {}
     for name, target in TARGETS.items():
         value = metrics.get(name)
@@ -321,6 +335,7 @@ def summarize(rows, k, use_judge, cfg):
         "metrics": metrics,
         "targets": TARGETS,
         "passed": passed,
+        "by_language": by_language,
         "by_category": by_category,
     }
 
@@ -457,6 +472,12 @@ def main():
         status = {True: "PASS", False: "FAIL"}.get(summary["passed"].get(name), "")
         target = TARGETS.get(name)
         print(f"{name:<26} {value!s:<8} {('target ' + str(target)) if target else '':<14} {status}")
+    print("\nBy question language (answerable questions; zh is the primary metric):")
+    m = summary["metrics"]
+    overall = {"n": sum(v["n"] for v in summary["by_language"].values()), **m}
+    for lang, v in [*summary["by_language"].items(), ("all", overall)]:
+        print(f"  {lang:<4} n={v['n']:<3} accuracy {v['answer_accuracy']}  retrieval {v['retrieval_hit_rate']}"
+              f"  citations {v['citation_accuracy']}  false refusals {v['false_refusal_rate']}")
     print("\nBy category:")
     for cat, m in summary["by_category"].items():
         print(f"  {cat:<14} n={m['n']:<3} retrieval {m['retrieval_hit_rate']}  accuracy {m['answer_accuracy']}")
