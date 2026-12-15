@@ -1,7 +1,7 @@
 # regcite: Cited compliance Q&A for a bank, built eval-first
 
 Answers bank staff's AML/KYC questions **only** from Taiwan's regulations, cites every claim,
-refuses when the rules don't say, and only retrieves documents the asker is allowed to see.
+and refuses when the rules don't say. Limiting each user to the documents they may see is planned for v2.
 
 > Portfolio project. The client (a mid-sized Taiwanese bank's compliance team) is fictional;
 > all regulations are public (see [data/SOURCES.md](data/SOURCES.md)).
@@ -48,14 +48,17 @@ How each change moved these numbers: see the evidence in each [decision record](
 ## Architecture
 
 ```
-Entra ID user ──> Container Apps (FastAPI /ask, managed identity)
+Allowed IPs ────> Container Apps (FastAPI /ask, managed identity)
                     │ 1. embed question ─────────────> Microsoft Foundry (embeddings)
-                    │ 2. retrieve top-k, filtered by the user's roles
+                    │ 2. retrieve top-k from the index in the image
                     │ 3. answer from excerpts only ──> Microsoft Foundry (chat)
                     └─> answer + citations, or the fixed refusal sentence
 ```
 
-No API keys anywhere: `az login` locally; managed identity in Azure and OIDC from GitHub Actions once deployed.
+Deployed on Azure Container Apps since 2026-12-15, answering from the Chinese text. The app has no sign-in yet, so only listed IP addresses can connect.
+Planned for v2: Entra ID sign-in and filtering documents by the user's role.
+
+No API keys in the code or the app: `az login` locally, managed identity in Azure. GitHub Actions builds the image; deploying is a manual command.
 
 ## Key decisions
 
@@ -82,7 +85,7 @@ uvicorn src.api:app --reload          # then open http://localhost:8000/docs
 python eval/run_eval.py
 python eval/run_eval.py --ids-file eval/ci_ids.txt --ci
 
-# deploy to Azure: planned (infra/)
+# deploy to Azure: see infra/README.md
 ```
 
 ## Repo map
@@ -91,8 +94,8 @@ python eval/run_eval.py --ids-file eval/ci_ids.txt --ci
 |---|---|
 | `src/rag/` | retrieval, prompt, generation (role filtering planned for v2) |
 | `src/api.py` | HTTP layer only |
-| `eval/` | golden set, runner, results (judge calibration planned) |
-| `infra/` | reproducible Azure setup (planned) |
+| `eval/` | golden set, runner, results, judge calibration |
+| `infra/` | Azure resources as Bicep, deploy guide |
 | `docs/` | requirements, decision records |
 
 History: the lab-notebook version of this project lives in the archived

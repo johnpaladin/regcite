@@ -14,8 +14,8 @@ to keep one cloud, one bill and one budget alert. v2's role-based filtering will
 |---|---|---|
 | Embeddings | `gemini-embedding-001`, Taiwan | `text-embedding-3-large` (`embed-large`), 768 dimensions |
 | Generation | Gemini 3.5 Flash, Tokyo | `chat-terra` |
-| API hosting | Cloud Run | Container Apps (planned) |
-| Identity | Service account + Workload Identity Federation | Managed identity + OIDC federation |
+| API hosting | Cloud Run | Container Apps |
+| Identity | Service account + Workload Identity Federation | Managed identity (OIDC federation planned) |
 | Retrieval | In-memory NumPy | Unchanged |
 
 ## How quality was checked

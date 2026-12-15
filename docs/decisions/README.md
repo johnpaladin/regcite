@@ -16,7 +16,7 @@ Numbers come from `eval/results/` in this repo or, for runs before 2026-12-14, f
 | [0008](0008-data-residency.md) | Where each model call is processed | Open |
 | [0009](0009-keyless-least-privilege.md) | No API keys; least-privilege identities | Accepted |
 | [0010](0010-migrate-gcp-to-azure.md) | Move from Google Cloud to Azure | Accepted |
-| [0011](0011-ghcr-instead-of-acr.md) | Store images in GHCR instead of ACR | Accepted, not built yet |
+| [0011](0011-ghcr-instead-of-acr.md) | Store images in GHCR instead of ACR | Accepted |
 | [0012](0012-authoritative-chinese-text.md) | Answer from the authoritative Chinese text | Proposed, Chinese index measured; retrieval limits accepted for the MVP |
 
 Status meanings: **Proposed** (not done yet), **Accepted** (in effect), **Open** (needs a client or owner decision), **Superseded**.

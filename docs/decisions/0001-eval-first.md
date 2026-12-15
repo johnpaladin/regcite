@@ -22,7 +22,7 @@ Agree on five measurable targets before building (provisional until the client c
 
 Golden set: 60 questions (EN 35 / ZH 25) across five categories: fact 27, procedure 13, definition 8, multi-article 8, refusal 4.
 Expected articles are recorded at article level, so re-chunking does not invalidate the set.
-A 20-question subset runs in CI and blocks deploys (gates are looser to allow for the small sample).
+A 20-question subset with pass/fail gates is ready for CI (`--ci`; gates are looser to allow for the small sample). In this repo it is not wired into GitHub Actions yet, so nothing blocks a deploy automatically.
 
 ## Consequences
 

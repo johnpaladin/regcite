@@ -6,7 +6,8 @@ assignment that lets the app call the existing Foundry resource. Commands are fo
 ## Once
 
 1. Push to `main`. The `image` workflow builds `ghcr.io/johnpaladin/regcite:<commit SHA>`.
-2. On GitHub, make the `regcite` package public. **This cannot be undone** ([0011](../docs/decisions/0011-ghcr-instead-of-acr.md)).
+2. Check that the `regcite` package is public, so Azure can pull it without credentials. It was public from the first build here
+   ([0011](../docs/decisions/0011-ghcr-instead-of-acr.md)).
 3. Register the Container Apps provider on the subscription (free):
 
    ```powershell

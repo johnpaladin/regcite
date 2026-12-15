@@ -1,6 +1,6 @@
 # 0011. Store images in GHCR instead of ACR
 
-- Status: Accepted; not built yet
+- Status: Accepted; in effect since 2026-12-15
 - Date: 2026-12-14
 
 ## Context
@@ -28,9 +28,11 @@ No keys are in it; the Foundry endpoint URL is set at deploy time.
 ## Consequences
 
 - About 47% of the monthly budget saved.
+- The package was public from its first build: GitHub Actions published it from a public repo, and no manual step was needed.
 - A public package cannot be made private again. If the image ever needs non-public content, publish it under a new package name.
 - With scale-to-zero, every cold start pulls from ghcr.io: a GitHub outage blocks cold starts.
-- Whoever can push to `main` can change production. Branch protection and the CI eval gate are the controls.
+- A push to `main` builds a public image but does not deploy it. Deploying is a manual command by someone with rights on the Azure resource group.
+- If deploys are automated later, whoever can push to `main` can change production. Add branch protection and the CI eval gate first.
 
 ## Revisit when
 
