@@ -1,6 +1,6 @@
 # 0012. Answer from the authoritative Chinese text, not the English translation
 
-- Status: Proposed (steps 1 and 2 done; step 3, translation rules, not yet run)
+- Status: Proposed (steps 1 and 2 done; step 3, translation rules, rejected; retrieval fixes next)
 - Date: 2026-12-14, updated 2026-12-15
 
 ## Context
@@ -31,7 +31,7 @@ One change at a time, 3 runs of 60 questions each, same judge and rubric:
 
 1. Baseline: English index, current prompt.
 2. Chinese index, current prompt (only the corpus changes).
-3. Only if English questions still show translation slips: add translation rules to the prompt.
+3. Only if English questions still show translation slips: add translation rules to the prompt. (Considered and rejected on 2026-12-15, see below.)
 
 Watch especially: retrieval hit rate on the 35 English questions (now cross-lingual), and the translation-slip questions above.
 
@@ -80,6 +80,7 @@ Causes of the 32 wrong answers with the Chinese index (out of 168 = 56 answerabl
 | Key fact left out, or 處 written as 可處 | | 5 (q004, q027) |
 
 - Most English errors are therefore retrieval misses, not translation. Translation slips are second, e.g. 專責主管 became "designated supervisor", and 限期令其改善 (mandatory) became "may order".
+- The drop on English questions has two causes of similar size. Compared with the English index, 17 correct answers were lost: 9 to missing passages (q011, q039, q053) and 8 to translation slips (q018, q020, q026). 8 were gained (q001, q007, q056). q025 and q037 were already wrong with the English index.
 - For q037, q039, q045 and q053 the right article was retrieved but the wrong part of it. The hit rate only checks the article number, so 0.964 is optimistic.
 
 ## Decision on scoring (2026-12-15)
@@ -90,11 +91,21 @@ Keep the English questions, and report accuracy separately by question language:
 - **English questions are tracked separately**, not deleted: removing the group that got worse would hide a real regression.
 - Always report the two together, with the overall number, so results stay comparable with earlier runs.
 
-## Next steps, one change at a time
+## Decision: no translation rules in the prompt (2026-12-15)
 
-1. Step 3: add general translation rules to the prompt (keep mandatory vs optional wording; use fixed translations for legal titles). Do not write rules per failed question, which would overfit the golden set. Upper bound if all 9 slips are fixed: about 0.863 overall.
-2. Separately, improve retrieval for English questions and for articles split into parts, and measure hits by passage, not only by article.
+Step 3 was considered after seeing the step 2 results, and rejected:
+
+- Translation slips are 9 of the 32 wrong answers; missing passages are 18. Even if every slip were fixed, accuracy would reach only about 0.863.
+- Rules written after reading the failed questions tend to become patches for those questions. The score would rise on this golden set without showing that the system is better on new questions.
+
+Cost of this choice: translation slips caused about half of the drop on English questions, so fixing retrieval alone may not bring the English score back to 0.848. The known slips on English questions (q018, q020, q026, q054) stay for now, and remain visible in the separate English score.
+
+## Next steps: fix retrieval, one change at a time
+
+1. Measure the hit rate by passage, not only by article, so that "right article, wrong part" counts as a miss.
+2. Improve retrieval for articles split into parts (q037, q039, q045, q053) and for English questions against the Chinese index (q011, q025).
 
 ## Revisit when
 
-Step 3 results are in; then decide whether the Chinese index becomes the default (`CHUNKS_FILE` still defaults to the English one).
+The retrieval fixes are measured; then decide whether the Chinese index becomes the default (`CHUNKS_FILE` still defaults to the English one).
+Reconsider translation rules only if slips become the main cause of errors, and test them on questions that were not used to write them.

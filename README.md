@@ -16,19 +16,31 @@ Full discovery notes: [docs/requirements.md](docs/requirements.md).
 
 60-question golden set (EN/ZH), LLM judge. Targets were set with the client before building.
 
+Mean of 3 runs on 2026-12-15, answering from the authoritative Chinese text:
+
 | Metric | Target | Current | |
 |---|---|---|---|
-| Retrieval hit rate | ≥ 0.90 | 0.920 | ✅ |
-| Answer accuracy | ≥ 0.85 | 0.839 | ❌ |
-| Citation accuracy | ≥ 0.95 | 0.962 | ✅ |
-| Correct refusal rate | ≥ 0.95 | 1.000 | ✅ |
+| Retrieval hit rate (by article) | ≥ 0.90 | 0.964 | ✅ |
+| Answer accuracy | ≥ 0.85 | 0.809 (runs: 0.786–0.821) | ❌ |
+| Citation accuracy | ≥ 0.95 | 0.954 (runs: 0.941–0.961) | ✅ |
+| Correct refusal rate | ≥ 0.95 | 1.000 (4 questions) | ✅ |
 | Unauthorized-document leak rate (v2) | 0 | not built yet | |
-| p95 latency | ≤ 5 s | 6.1 s | ❌ |
+| p95 latency | ≤ 5 s | 4.3–5.1 s (1 of 3 runs over) | ❌ |
 
-Baseline 2026-12-14: `chat-terra` answers, `chat-terra` judge, top-5 retrieval
-([summary](eval/results/20261214-151226-summary.json)).
-The same code scored 0.786 accuracy on 2026-12-10 with identical retrieval on 57/60 questions,
-so a single run moves by about ±5 points: one run is not enough to claim an improvement.
+Answer accuracy by question language, compared with answering from the official English translation (also 3 runs):
+
+| Questions | English translation | Chinese text |
+|---|---|---|
+| Chinese (23), primary metric | 0.493 | **0.884** |
+| English (33) | 0.848 | **0.758** |
+| All answerable (56) | 0.702 | **0.809** |
+
+Switching to the Chinese text helped Chinese questions a lot and made English questions worse, through both missed passages and
+translation slips. Missed passages are the largest cause of the remaining errors (18 of 32), so retrieval is the next thing to fix; details in [decision 0012](docs/decisions/0012-authoritative-chinese-text.md).
+Until then the Chinese text is opt-in (`CHUNKS_FILE=data/chunks_zh.jsonl`) and the default is still the English translation.
+
+Model and judge: `chat-terra`, top-5 retrieval. An earlier version of this page showed 0.839 accuracy. That was a single run on the
+English translation, graded before the judge had the [compliance rubric](docs/decisions/0007-judge-calibration.md), so it is not comparable with the numbers above.
 
 How each change moved these numbers: see the evidence in each [decision record](docs/decisions/README.md).
 
