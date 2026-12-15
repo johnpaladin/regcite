@@ -1,7 +1,7 @@
 # 0012. Answer from the authoritative Chinese text, not the English translation
 
-- Status: Proposed (experiment prepared, not yet run)
-- Date: 2026-12-14
+- Status: Proposed (steps 1 and 2 done; step 3, translation rules, not yet run)
+- Date: 2026-12-14, updated 2026-12-15
 
 ## Context
 
@@ -50,8 +50,51 @@ Watch especially: retrieval hit rate on the 35 English questions (now cross-ling
 
 Accuracy is lower than the earlier 0.786–0.839 because the judge now applies the compliance rubric, not because the system changed.
 
-Step 2 (Chinese index) not run yet.
+**Step 2, Chinese index, same prompt, model, judge and questions, 3 runs** (`20261215-113539`, `-114205`, `-114849`):
+
+| Metric | Run 1 | Run 2 | Run 3 | Mean | vs English index |
+|---|---|---|---|---|---|
+| Retrieval hit rate | 0.964 | 0.964 | 0.964 | 0.964 | +0.044 |
+| Answer accuracy | 0.821 | 0.821 | 0.786 | **0.809** | +0.107 |
+| Citation accuracy | 0.961 | 0.961 | 0.941 | 0.954 | +0.025 |
+| Correct refusal rate | 1.0 | 1.0 | 1.0 | 1.0 (4 questions) | 0 |
+| False refusal rate | 0.089 | 0.089 | 0.089 | 0.089 | +0.018 (worse) |
+| p95 latency | 4.3 s | 5.1 s | 4.4 s | | |
+
+The worst Chinese-index run (0.786) beats the best English-index run (0.714). Accuracy is still below the 0.85 target.
+Cost: about US$0.88 for the 3 runs (recorded tokens at Azure list price, embeddings not included).
+
+**The gain comes only from Chinese questions; English questions got worse** (answerable questions, mean of 3 runs):
+
+| Question language | English index | Chinese index |
+|---|---|---|
+| Chinese (23) | 0.493 | **0.884** |
+| English (33) | 0.848 | **0.758** |
+
+Causes of the 32 wrong answers with the Chinese index (out of 168 = 56 answerable questions x 3 runs):
+
+| Cause | English questions | Chinese questions |
+|---|---|---|
+| Needed passage not retrieved | 15 (q011, q025, q037, q039, q053) | 3 (q045) |
+| Translation slip in the answer | 9 (q018, q020, q026, q054) | |
+| Key fact left out, or 處 written as 可處 | | 5 (q004, q027) |
+
+- Most English errors are therefore retrieval misses, not translation. Translation slips are second, e.g. 專責主管 became "designated supervisor", and 限期令其改善 (mandatory) became "may order".
+- For q037, q039, q045 and q053 the right article was retrieved but the wrong part of it. The hit rate only checks the article number, so 0.964 is optimistic.
+
+## Decision on scoring (2026-12-15)
+
+Keep the English questions, and report accuracy separately by question language:
+
+- **Chinese questions are the primary metric.** Compliance staff in Taiwan mostly ask in Chinese.
+- **English questions are tracked separately**, not deleted: removing the group that got worse would hide a real regression.
+- Always report the two together, with the overall number, so results stay comparable with earlier runs.
+
+## Next steps, one change at a time
+
+1. Step 3: add general translation rules to the prompt (keep mandatory vs optional wording; use fixed translations for legal titles). Do not write rules per failed question, which would overfit the golden set. Upper bound if all 9 slips are fixed: about 0.863 overall.
+2. Separately, improve retrieval for English questions and for articles split into parts, and measure hits by passage, not only by article.
 
 ## Revisit when
 
-Results are in; then record the decision and the numbers here.
+Step 3 results are in; then decide whether the Chinese index becomes the default (`CHUNKS_FILE` still defaults to the English one).

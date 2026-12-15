@@ -11,7 +11,8 @@ import numpy as np
 
 from src.rag.client import make_client
 
-CHUNKS_FILE = "data/chunks.jsonl"
+# 預設英文版；中文原文版設成 data/chunks_zh.jsonl（見 docs/decisions/0012）
+CHUNKS_FILE = os.environ.get("CHUNKS_FILE", "data/chunks.jsonl")
 # Azure 呼叫的是「部署名稱」，不是模型名稱：embed-large 背後是 text-embedding-3-large
 EMBED_DEPLOYMENT = os.environ.get("EMBED_DEPLOYMENT", "embed-large")
 EMBED_DIM = 768        # ingest.py 也用這個值；建索引和查詢的維度、模型要一樣，向量才能比較

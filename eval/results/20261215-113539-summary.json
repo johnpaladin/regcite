@@ -1,0 +1,88 @@
+{
+  "run_at": "2026-12-15T11:41:59",
+  "questions": 60,
+  "top_k": 5,
+  "chunks_file": "data/chunks_zh.jsonl",
+  "model": "chat-terra",
+  "effort": "default",
+  "model_location": "Global (resource: japaneast)",
+  "judge": "chat-terra",
+  "judge_effort": "default",
+  "rejudged_from": null,
+  "tokens": {
+    "generate": {
+      "calls": 60,
+      "total": {
+        "input": 104307,
+        "output": 4838,
+        "thoughts": 1393
+      },
+      "per_question": {
+        "input": 1738,
+        "output": 81,
+        "thoughts": 23
+      }
+    },
+    "judge": {
+      "calls": 51,
+      "total": {
+        "input": 114168,
+        "output": 5482,
+        "thoughts": 2518
+      },
+      "per_question": {
+        "input": 2239,
+        "output": 107,
+        "thoughts": 49
+      }
+    }
+  },
+  "metrics": {
+    "retrieval_hit_rate": 0.964,
+    "retrieval_all_found_rate": 0.964,
+    "answer_accuracy": 0.821,
+    "citation_accuracy": 0.961,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.089,
+    "latency_p95_seconds": 4.26
+  },
+  "targets": {
+    "retrieval_hit_rate": 0.9,
+    "answer_accuracy": 0.85,
+    "citation_accuracy": 0.95,
+    "correct_refusal_rate": 0.95,
+    "latency_p95_seconds": 5.0
+  },
+  "passed": {
+    "retrieval_hit_rate": true,
+    "answer_accuracy": false,
+    "citation_accuracy": true,
+    "correct_refusal_rate": true,
+    "latency_p95_seconds": true
+  },
+  "by_category": {
+    "definition": {
+      "n": 8,
+      "retrieval_hit_rate": 1.0,
+      "answer_accuracy": 0.75
+    },
+    "fact": {
+      "n": 27,
+      "retrieval_hit_rate": 0.963,
+      "answer_accuracy": 0.852
+    },
+    "multi_article": {
+      "n": 8,
+      "retrieval_hit_rate": 0.875,
+      "answer_accuracy": 0.75
+    },
+    "procedure": {
+      "n": 13,
+      "retrieval_hit_rate": 1.0,
+      "answer_accuracy": 0.846
+    }
+  },
+  "failed": 0,
+  "failed_ids": [],
+  "golden_sha": "de7805e6de77"
+}

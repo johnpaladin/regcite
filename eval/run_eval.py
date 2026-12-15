@@ -310,6 +310,7 @@ def summarize(rows, k, use_judge, cfg):
         "run_at": datetime.now().isoformat(timespec="seconds"),
         "questions": len(rows),
         "top_k": k,
+        "chunks_file": search.CHUNKS_FILE,
         "model": cfg["model"],
         "effort": cfg["effort"] or "default",
         "model_location": cfg["location"],
