@@ -36,8 +36,9 @@ Answer accuracy by question language, compared with answering from the official 
 | All answerable (56) | 0.702 | **0.809** |
 
 Switching to the Chinese text helped Chinese questions a lot and made English questions worse, through both missed passages and
-translation slips. Missed passages are the largest cause of the remaining errors (18 of 32), so retrieval is the next thing to fix; details in [decision 0012](docs/decisions/0012-authoritative-chinese-text.md).
-Until then the Chinese text is opt-in (`CHUNKS_FILE=data/chunks_zh.jsonl`) and the default is still the English translation.
+translation slips. Missed passages are the largest cause of the remaining errors (18 of 32). The hit rate only checks
+the article number, so it is optimistic. Both are known limitations accepted for this MVP; details in [decision 0012](docs/decisions/0012-authoritative-chinese-text.md).
+The Chinese text is opt-in for now (`CHUNKS_FILE=data/chunks_zh.jsonl`) and the default is still the English translation.
 
 Model and judge: `chat-terra`, top-5 retrieval. An earlier version of this page showed 0.839 accuracy. That was a single run on the
 English translation, graded before the judge had the [compliance rubric](docs/decisions/0007-judge-calibration.md), so it is not comparable with the numbers above.

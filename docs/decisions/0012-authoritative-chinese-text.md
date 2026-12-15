@@ -1,6 +1,6 @@
 # 0012. Answer from the authoritative Chinese text, not the English translation
 
-- Status: Proposed (steps 1 and 2 done; step 3, translation rules, rejected; retrieval fixes next)
+- Status: Proposed (steps 1 and 2 done; step 3, translation rules, rejected; retrieval limits accepted for the MVP)
 - Date: 2026-12-14, updated 2026-12-15
 
 ## Context
@@ -100,12 +100,16 @@ Step 3 was considered after seeing the step 2 results, and rejected:
 
 Cost of this choice: translation slips caused about half of the drop on English questions, so fixing retrieval alone may not bring the English score back to 0.848. The known slips on English questions (q018, q020, q026, q054) stay for now, and remain visible in the separate English score.
 
-## Next steps: fix retrieval, one change at a time
+## Known limitations, accepted for the MVP (2026-12-15)
 
-1. Measure the hit rate by passage, not only by article, so that "right article, wrong part" counts as a miss.
-2. Improve retrieval for articles split into parts (q037, q039, q045, q053) and for English questions against the Chinese index (q011, q025).
+This project is an MVP that proves the end-to-end flow, so retrieval tuning stops here. What stays open:
+
+- **The hit rate is optimistic.** It only checks the article number, so retrieving the right article but the wrong part of it counts as a hit (q037, q039, q045, q053).
+- **Retrieval is the largest remaining cause of errors** (18 of 32): the four questions above, plus English questions against the Chinese index (q011, q025).
+- **Accuracy is 0.809, below the 0.85 target**, and English questions score lower than with the English index (0.758 vs 0.848).
 
 ## Revisit when
 
-The retrieval fixes are measured; then decide whether the Chinese index becomes the default (`CHUNKS_FILE` still defaults to the English one).
+The project moves beyond an MVP, or real users depend on the answers. Then measure hits by passage first, so that a retrieval fix can be seen to work.
 Reconsider translation rules only if slips become the main cause of errors, and test them on questions that were not used to write them.
+Still open: whether the Chinese index becomes the default (`CHUNKS_FILE` defaults to the English one).
