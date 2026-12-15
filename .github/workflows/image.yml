@@ -1,0 +1,40 @@
+# 建 image 並推到 GHCR。只負責建 image，不會部署；部署見 infra/README.md。
+name: image
+
+on:
+  push:
+    branches: [main]
+    paths:                      # 只有會影響 image 的檔案變動才重建，改文件不會
+      - Dockerfile
+      - .dockerignore
+      - requirements.txt
+      - src/**
+      - data/chunks*.jsonl
+      - .github/workflows/image.yml
+  workflow_dispatch:            # 也可以在 Actions 頁面手動執行
+
+permissions:
+  contents: read
+  packages: write               # 用每次執行自動產生的 GITHUB_TOKEN 推 image，不需要另存密碼
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          # 只用 commit SHA 當標籤，不用 latest：線上跑的是哪一版一看就知道
+          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+      - run: echo "image tag \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
