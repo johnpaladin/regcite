@@ -6,13 +6,21 @@
 
 測試：打開 http://localhost:8000/docs 用網頁介面試
 """
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from src.rag import answer, retrieve
+from src.rag.access import DEFAULT_ROLE, ROLES
 from src.rag.client import make_client
+
+# 本機測試用：模擬登入者的角色。還沒接 Entra ID 的角色，所以線上不要設，所有人都是權限最小的 staff。
+# 角色不能放在 /ask 的請求裡，否則任何人都能自稱法遵
+USER_ROLE = os.environ.get("USER_ROLE", DEFAULT_ROLE)
+if USER_ROLE not in ROLES:
+    raise RuntimeError(f"USER_ROLE must be one of {ROLES}, got {USER_ROLE!r}")
 
 
 # ---- 請求與回應的格式 ----
@@ -67,7 +75,7 @@ def ask(req: AskRequest):
     client = state["client"]
     try:
         query_vec = retrieve.embed_query(req.question, client=client)
-        hits = retrieve.top_k(query_vec, state["chunks"], k=req.top_k)
+        hits = retrieve.top_k(query_vec, state["chunks"], k=req.top_k, role=USER_ROLE)
         text, _ = answer.generate(client, answer.build_prompt(req.question, hits))
         text = answer.fix_refusal_language(req.question, text)
     except Exception as e:

@@ -1,7 +1,8 @@
 # regcite: Cited compliance Q&A for a bank, built eval-first
 
 Answers bank staff's AML/KYC questions **only** from Taiwan's regulations, cites every claim,
-and refuses when the rules don't say. Limiting each user to the documents they may see is planned for v2.
+and refuses when the rules don't say. Documents are filtered by role before retrieval;
+this is verified locally and not yet connected to the signed-in user.
 
 > Portfolio project. The client (a mid-sized Taiwanese bank's compliance team) is fictional;
 > all regulations are public (see [data/SOURCES.md](data/SOURCES.md)).
@@ -24,7 +25,7 @@ Mean of 3 runs on 2026-12-15, answering from the authoritative Chinese text:
 | Answer accuracy | ≥ 0.85 | 0.809 (runs: 0.786–0.821) | ❌ |
 | Citation accuracy | ≥ 0.95 | 0.954 (runs: 0.941–0.961) | ✅ |
 | Correct refusal rate | ≥ 0.95 | 1.000 (4 questions) | ✅ |
-| Unauthorized-document leak rate (v2) | 0 | not built yet | |
+| Unauthorized-document leak rate | 0 | 0 of 3 questions (local check, one fictional document) | ✅ |
 | p95 latency | ≤ 5 s | 4.3–5.1 s (1 of 3 runs over) | ❌ |
 
 Answer accuracy by question language, compared with answering from the official English translation (also 3 runs):
@@ -59,7 +60,10 @@ Allowed IPs ────> Entra ID sign-in (Easy Auth)
 
 Deployed on Azure Container Apps since 2026-12-15, answering from the Chinese text. Since 2026-12-16 it requires Entra ID sign-in
 with an assigned account ([decision 0013](docs/decisions/0013-entra-sign-in.md), final tests still open), and for now only the owner's IP address can connect.
-Planned for v2: filtering documents by the user's role. Today everyone who signs in gets the same answers.
+
+Role filtering ([src/rag/access.py](src/rag/access.py)) removes documents a role may not see **before** ranking, so they never reach the prompt.
+It is verified locally with one fictional compliance-only document and a simulated role (`USER_ROLE`). It is not deployed, and the role
+does not come from Entra ID yet: online, everyone who signs in gets the same answers.
 
 No API keys or client secrets in the code or the app: `az login` locally, managed identities in Azure. GitHub Actions builds the image; deploying is a manual command.
 
@@ -71,7 +75,7 @@ Each has its own record in [docs/decisions/](docs/decisions/README.md): context,
 2. Inject definitions into chunks (definition questions 1/6 → 6/6)
 3. Enforce the refusal language in code, not in the prompt (refusals 3/4 → 4/4)
 4. Retrieve 5 chunks, not 3 (false refusals 2/18 → 0/18 on the CI subset, +49% input tokens)
-5. No vector database while the corpus is 105 chunks; add a filterable index only when role filtering requires it
+5. No vector database while the corpus is 105 chunks; role filtering also runs in memory at this size
 6. Calibrate the LLM judge against human labels (the same answers scored 0.911 vs 0.839 under two judges)
 7. Data residency: where each call is processed, and what the deployment type actually guarantees
 8. GHCR instead of ACR: ~NT$160/month saved on a NT$350/month budget
@@ -88,6 +92,10 @@ uvicorn src.api:app --reload          # then open http://localhost:8000/docs
 python eval/run_eval.py
 python eval/run_eval.py --ids-file eval/ci_ids.txt --ci
 
+# role filtering: offline tests (no model calls), then a live check that asks the same questions as both roles
+python -m unittest discover tests
+python eval/check_access.py
+
 # deploy to Azure: see infra/README.md
 ```
 
@@ -95,9 +103,11 @@ python eval/run_eval.py --ids-file eval/ci_ids.txt --ci
 
 | Path | What |
 |---|---|
-| `src/rag/` | retrieval, prompt, generation (role filtering planned for v2) |
+| `src/rag/` | role filtering, retrieval, prompt, generation |
 | `src/api.py` | HTTP layer only |
-| `eval/` | golden set, runner, results, judge calibration |
+| `eval/` | golden set, runner, results, judge calibration, role-filtering check |
+| `tests/` | offline tests for role filtering |
+| `data/internal/` | fictional compliance-only document used to test role filtering |
 | `infra/` | Azure resources as Bicep, deploy guide |
 | `docs/` | requirements, decision records |
 

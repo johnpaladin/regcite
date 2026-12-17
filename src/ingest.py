@@ -3,6 +3,7 @@
 用法：
     python src/ingest.py                  # 中文原文（預設），需要先 az login
     python src/ingest.py --lang en        # 英文譯本（只用來比較，見 docs/decisions/0012）
+    python src/ingest.py --internal       # data/internal/ 的虛構內部文件，存到 data/chunks_internal_zh.jsonl
     python src/ingest.py --dry-run        # 只切塊、印統計，不呼叫 API
 
 中文 .md 由 src/pdf_to_md.py 從官方 PDF 轉出。
@@ -16,6 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # 讓 `from src import ...` 找得到
 
 RAW_DIR = Path("data/raw")
+INTERNAL_DIR = Path("data/internal")    # 跟公開法規分開存放，索引也分開，不會放進公開的 image
 GLOSSARY_FILE = Path("data/glossary.json")
 # 超過這個長度的條文，依段落再拆。中文比英文精簡：同一批條文，中文約 2.8 萬字、英文約 12.6 萬字元，
 # 所以中文的上限按比例縮小，讓每塊裝的內容量接近，比較中英文時才不會混進「塊的大小不同」這個因素。
@@ -119,10 +121,10 @@ def inject_definitions(chunk, glossary, fmt):
     chunk["context_text"] += "\n\n" + fmt["defs_header"].format(title=chunk["title"]) + "\n" + "\n".join(lines)
 
 
-def build_chunks(lang="zh"):
+def build_chunks(lang="zh", source_dir=RAW_DIR):
     fmt = FORMATS[lang]
     chunks = []
-    for path in sorted(RAW_DIR.glob(f"*_{lang}.md")):
+    for path in sorted(source_dir.glob(f"*_{lang}.md")):
         text = path.read_text(encoding="utf-8")
         meta = parse_header(text.splitlines())
         for article_no, body in split_articles(text):
@@ -167,11 +169,14 @@ def embed_all(chunks):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--lang", choices=["zh", "en"], default="zh", help="zh：中文原文（具法律效力）；en：英文譯本")
+    parser.add_argument("--internal", action="store_true", help="處理虛構的內部文件（只有中文）")
     parser.add_argument("--dry-run", action="store_true", help="只切塊，不呼叫 API")
     args = parser.parse_args()
-    out_file = Path(f"data/chunks_{args.lang}.jsonl")
+    if args.internal and args.lang != "zh":
+        parser.error("--internal 只有中文")
+    out_file = Path(f"data/chunks_{'internal_' if args.internal else ''}{args.lang}.jsonl")
 
-    chunks = build_chunks(args.lang)
+    chunks = build_chunks(args.lang, INTERNAL_DIR if args.internal else RAW_DIR)
     lengths = [len(c["text"]) for c in chunks]
     print(f"{len(chunks)} 塊，平均 {sum(lengths) // len(lengths)} 字元，最長 {max(lengths)} 字元")
     injected = [c for c in chunks if c["injected_from"]]
