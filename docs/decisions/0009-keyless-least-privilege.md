@@ -1,6 +1,6 @@
 # 0009. No API keys; least-privilege identities
 
-- Status: Accepted; in effect on Azure since 2026-12-15, except the part marked *planned*
+- Status: Accepted; ran on Azure from 2026-12-15 to 2026-12-17 (now shut down), except the part marked *planned*
 - Date: 2026-12-02 (Google Cloud), 2026-12-10 (Azure)
 
 ## Context
@@ -24,7 +24,7 @@ Workload Identity Federation for GitHub Actions, and a private Cloud Run service
 
 - Nothing secret is in the repo or the image; the app's only settings are the Foundry endpoint URL and which index file to load.
 - Role assignments take a few minutes to apply, which can look like an outage right after a deploy.
-- An exposed endpoint still costs money per call, so two checks run before a request reaches `/ask`: a list of allowed IP ranges, which
-  `infra/main.bicep` requires at deploy time, and Entra ID sign-in with an assigned account, live since 2026-12-16 ([0013](0013-entra-sign-in.md)).
+- An exposed endpoint still costs money per call, so two checks ran before a request reached `/ask`: a list of allowed IP ranges, which
+  `infra/main.bicep` requires at deploy time, and Entra ID sign-in with an assigned account, added on 2026-12-16 ([0013](0013-entra-sign-in.md)).
   Until then the IP list was the only check, and an IP is not a person: everyone behind the same shared network gets in.
-  The list is still in place and currently holds only the owner's address.
+  The list stayed in place and held one address at a time: the one the owner was connecting from, which on a public network is shared with others.

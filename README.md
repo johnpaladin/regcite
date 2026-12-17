@@ -1,8 +1,8 @@
 # regcite: Cited compliance Q&A for a bank, built eval-first
 
 Answers bank staff's AML/KYC questions **only** from Taiwan's regulations, cites every claim,
-and refuses when the rules don't say. Documents are filtered by role before retrieval;
-this is verified locally and not yet connected to the signed-in user.
+and refuses when the rules don't say. Each user only gets answers from
+the documents their Entra ID role may see. The Azure deployment was tested and then shut down on 2026-12-17 to stop costs; `infra/` can rebuild it.
 
 > Portfolio project. The client (a mid-sized Taiwanese bank's compliance team) is fictional;
 > all regulations are public (see [data/SOURCES.md](data/SOURCES.md)).
@@ -39,6 +39,8 @@ Answer accuracy by question language, compared with answering from the official 
 Switching to the Chinese text helped Chinese questions a lot and made English questions worse, through both missed passages and
 translation slips. Missed passages are the largest cause of the remaining errors (18 of 32). The hit rate only checks
 the article number, so it is optimistic. Both are known limitations accepted for this MVP; details in [decision 0012](docs/decisions/0012-authoritative-chinese-text.md).
+"Answer only from the excerpts" is an instruction to the model, not a guarantee: the code does not yet check that cited labels exist or that
+numbers in the answer appear in the excerpts.
 The Chinese text is opt-in for now (`CHUNKS_FILE=data/chunks_zh.jsonl`) and the default is still the English translation.
 
 Model and judge: `chat-terra`, top-5 retrieval. An earlier version of this page showed 0.839 accuracy. That was a single run on the
@@ -58,12 +60,12 @@ Allowed IPs ────> Entra ID sign-in (Easy Auth)
                     └─> answer + citations, or the fixed refusal sentence
 ```
 
-Deployed on Azure Container Apps since 2026-12-15, answering from the Chinese text. Since 2026-12-16 it requires Entra ID sign-in
-with an assigned account ([decision 0013](docs/decisions/0013-entra-sign-in.md), final tests still open), and for now only the owner's IP address can connect.
+Ran on Azure Container Apps from 2026-12-15 to 2026-12-17, answering from the Chinese text, and is now shut down. It required Entra ID sign-in
+with an assigned account ([decision 0013](docs/decisions/0013-entra-sign-in.md)), and only the IP address the owner was connecting from was allowed.
 
 Role filtering ([src/rag/access.py](src/rag/access.py)) removes documents a role may not see **before** ranking, so they never reach the prompt.
-It is verified locally with one fictional compliance-only document and a simulated role (`USER_ROLE`). It is not deployed, and the role
-does not come from Entra ID yet: online, everyone who signs in gets the same answers.
+Online, the role comes from the user's Entra ID app role; local runs simulate it with `USER_ROLE`. Tested online on 2026-12-17 with one fictional
+compliance-only document: the compliance account got the answer, the staff account was refused, and a forged role header did not help.
 
 No API keys or client secrets in the code or the app: `az login` locally, managed identities in Azure. GitHub Actions builds the image; deploying is a manual command.
 

@@ -1,6 +1,6 @@
 # 0013. Entra ID sign-in with Easy Auth, without a client secret
 
-- Status: Proposed; deployed 2026-12-16 and sign-in works, final tests open, IP list still in place
+- Status: Accepted; verified online on 2026-12-16 and 2026-12-17, then the deployment was shut down to stop costs
 - Date: 2026-12-16
 
 ## Context
@@ -32,7 +32,7 @@ Easy Auth also needs a credential to complete sign-in: a client secret, or a man
 - Nothing to rotate. But the Container Apps documentation only describes the client secret; the identity method is documented for App Service and
   shown in a Microsoft sample. Proven here on 2026-12-16: an assigned user signed in and got answers with no client secret on the app registration.
 - Global Administrators bypass the assignment check, so access must be tested with an ordinary account.
-- The app itself does not check who is calling. If Easy Auth is turned off, `/ask` is open to every allowed IP.
+- The app relies on Easy Auth to prove who is calling. See Roles for what happens if it is turned off.
 - The eval calls `src/rag` directly and is not affected.
 - Requests without a session probably wake an app that has scaled to zero: on 2026-12-16 the app's start time matched the first such request.
   Not documented by Microsoft. This matters for cost once the IP list is opened.
@@ -40,12 +40,21 @@ Easy Auth also needs a credential to complete sign-in: a client secret, or a man
 ## Roles
 
 App roles `staff` and `compliance` go on the same app registration. `src/identity.py` reads them from the `X-MS-CLIENT-PRINCIPAL` header that
-Easy Auth adds, and chunks are filtered before ranking. Written and tested locally with simulated headers; not yet tested on Azure.
+Easy Auth adds, and chunks are filtered before ranking.
+
+Tested online on 2026-12-17, one question whose answer is only in the fictional compliance document:
+
+| Request | Result |
+|---|---|
+| Not signed in, forged compliance header | 401 from Easy Auth |
+| Signed in as compliance | Answered, `role: compliance` |
+| Signed in as staff (ordinary account) | Refused, `role: staff` |
+| Signed in as staff, forged compliance header | Refused, `role: staff`, document not in the sources: the forged header had no effect |
 
 - The header is not signed. The app trusts it only because Easy Auth sits in front: Microsoft states that external requests cannot set it.
   If someone turns Easy Auth off by hand while `EASY_AUTH=true`, the role can be forged, and only the IP list is left.
 - Accepted here because the only restricted document is fictional. With real documents, the app should also verify the signed ID token itself.
-- Microsoft documents this header for App Service; the Container Apps page does not list it. If it is missing, `/ask` returns 401;
+- Microsoft documents this header for App Service; the Container Apps page does not list it, but it was present here. If it is missing, `/ask` returns 401;
   if it carries no role, the user is treated as `staff`.
 - Assigning roles to groups needs Entra ID P1; assigning them to individual users does not appear to.
 
