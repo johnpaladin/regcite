@@ -13,6 +13,7 @@ A bank's security review will ask who can call the model and how that access is 
 - The code never reads a key. `DefaultAzureCredential` finds an identity: the developer's `az login` locally,
   the Container App's managed identity in Azure. Same code in both places.
 - The app's identity gets one role on one resource: `Cognitive Services OpenAI User` on the Foundry resource. Nothing at subscription level.
+- Sign-in uses a second identity, `id-regcite-login`, which has no Azure permissions and replaces a client secret ([0013](0013-entra-sign-in.md)).
 - *Planned:* CI deploys to Azure, and signs in to Azure with OIDC federation (GitHub issues a short-lived token per run), not a stored secret.
 - At most one replica runs, so a traffic spike cannot multiply model spend.
 
@@ -21,6 +22,9 @@ Workload Identity Federation for GitHub Actions, and a private Cloud Run service
 
 ## Consequences
 
-- Nothing secret is in the repo or the image; the only setting is the Foundry endpoint URL.
+- Nothing secret is in the repo or the image; the app's only settings are the Foundry endpoint URL and which index file to load.
 - Role assignments take a few minutes to apply, which can look like an outage right after a deploy.
-- An exposed endpoint still costs money per call. `/ask` has no sign-in, so `infra/main.bicep` requires a list of allowed IP ranges at deploy time. An IP is not a person: everyone behind the same shared network gets in, so real users need Entra ID sign-in first.
+- An exposed endpoint still costs money per call, so two checks run before a request reaches `/ask`: a list of allowed IP ranges, which
+  `infra/main.bicep` requires at deploy time, and Entra ID sign-in with an assigned account, live since 2026-12-16 ([0013](0013-entra-sign-in.md)).
+  Until then the IP list was the only check, and an IP is not a person: everyone behind the same shared network gets in.
+  The list is still in place and currently holds only the owner's address.

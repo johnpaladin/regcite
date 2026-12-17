@@ -48,17 +48,20 @@ How each change moved these numbers: see the evidence in each [decision record](
 ## Architecture
 
 ```
-Allowed IPs ────> Container Apps (FastAPI /ask, managed identity)
+Allowed IPs ────> Entra ID sign-in (Easy Auth)
+                    ↓
+                  Container Apps (FastAPI /ask, managed identity)
                     │ 1. embed question ─────────────> Microsoft Foundry (embeddings)
                     │ 2. retrieve top-k from the index in the image
                     │ 3. answer from excerpts only ──> Microsoft Foundry (chat)
                     └─> answer + citations, or the fixed refusal sentence
 ```
 
-Deployed on Azure Container Apps since 2026-12-15, answering from the Chinese text. The app has no sign-in yet, so only listed IP addresses can connect.
-Planned for v2: Entra ID sign-in and filtering documents by the user's role.
+Deployed on Azure Container Apps since 2026-12-15, answering from the Chinese text. Since 2026-12-16 it requires Entra ID sign-in
+with an assigned account ([decision 0013](docs/decisions/0013-entra-sign-in.md), final tests still open), and for now only the owner's IP address can connect.
+Planned for v2: filtering documents by the user's role. Today everyone who signs in gets the same answers.
 
-No API keys in the code or the app: `az login` locally, managed identity in Azure. GitHub Actions builds the image; deploying is a manual command.
+No API keys or client secrets in the code or the app: `az login` locally, managed identities in Azure. GitHub Actions builds the image; deploying is a manual command.
 
 ## Key decisions
 
