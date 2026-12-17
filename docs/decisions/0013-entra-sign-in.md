@@ -37,10 +37,17 @@ Easy Auth also needs a credential to complete sign-in: a client secret, or a man
 - Requests without a session probably wake an app that has scaled to zero: on 2026-12-16 the app's start time matched the first such request.
   Not documented by Microsoft. This matters for cost once the IP list is opened.
 
-## Next
+## Roles
 
-App roles (staff, compliance, audit) go on the same app registration. The app will read them from the headers Easy Auth adds and filter
-chunks before ranking. Assigning roles to groups needs Entra ID P1; assigning them to individual users does not appear to.
+App roles `staff` and `compliance` go on the same app registration. `src/identity.py` reads them from the `X-MS-CLIENT-PRINCIPAL` header that
+Easy Auth adds, and chunks are filtered before ranking. Written and tested locally with simulated headers; not yet tested on Azure.
+
+- The header is not signed. The app trusts it only because Easy Auth sits in front: Microsoft states that external requests cannot set it.
+  If someone turns Easy Auth off by hand while `EASY_AUTH=true`, the role can be forged, and only the IP list is left.
+- Accepted here because the only restricted document is fictional. With real documents, the app should also verify the signed ID token itself.
+- Microsoft documents this header for App Service; the Container Apps page does not list it. If it is missing, `/ask` returns 401;
+  if it carries no role, the user is treated as `staff`.
+- Assigning roles to groups needs Entra ID P1; assigning them to individual users does not appear to.
 
 ## Revisit when
 

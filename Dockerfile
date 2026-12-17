@@ -9,7 +9,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # 兩種語言都放進去，執行時用環境變數 CHUNKS_FILE 選（線上版用中文，見 infra/main.bicep）
-COPY data/chunks.jsonl data/chunks_zh.jsonl ./data/
+# chunks_internal_zh.jsonl 是虛構文件，用來示範角色過濾。image 是公開的，真的內部文件不能這樣放
+COPY data/chunks.jsonl data/chunks_zh.jsonl data/chunks_internal_zh.jsonl ./data/
 COPY src/ ./src/
 
 # 程式用相對路徑讀 data/chunks.jsonl、用 from src import search，

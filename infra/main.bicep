@@ -100,9 +100,14 @@ resource app 'Microsoft.App/containerApps@2026-01-01' = {
               value: 'https://${foundryName}.cognitiveservices.azure.com'
             }
             {
-              // 線上版用中文原文，跟 README 的成績一致（docs/decisions/0012）
+              // 線上版用中文原文（docs/decisions/0012），加上一份虛構的法遵文件，示範角色過濾
               name: 'CHUNKS_FILE'
-              value: 'data/chunks_zh.jsonl'
+              value: 'data/chunks_zh.jsonl,data/chunks_internal_zh.jsonl'
+            }
+            {
+              // 角色從登入資訊讀取。只有下面的 auth 開著時才能設成 true，否則登入資訊可以偽造
+              name: 'EASY_AUTH'
+              value: 'true'
             }
           ]
           probes: [

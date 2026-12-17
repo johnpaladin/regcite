@@ -34,5 +34,5 @@ File formats:
 
 - **The Chinese text is authoritative.** English versions are official translations for reference and may lag behind the latest Chinese amendment. Check the date on each English page before relying on it.
 - "Last amended" is the date shown on the Chinese page at retrieval time. Re-check before each data refresh; the system must answer only from current versions (see requirement 4 in [docs/requirements.md](../docs/requirements.md)).
-- `internal/INT-COMP-01_zh.md` is **fictional**, written only to test role filtering. It has its own index, `chunks_internal_zh.jsonl`, which is not in the Docker image.
+- `internal/INT-COMP-01_zh.md` is **fictional**, written only to test role filtering. It has its own index, `chunks_internal_zh.jsonl`.
 - Bankers Association self-regulatory rules (銀行公會範本) are not government documents; they will be linked here rather than committed.

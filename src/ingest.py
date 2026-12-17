@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # 讓 `from src import ...` 找得到
 
 RAW_DIR = Path("data/raw")
-INTERNAL_DIR = Path("data/internal")    # 跟公開法規分開存放，索引也分開，不會放進公開的 image
+INTERNAL_DIR = Path("data/internal")    # 跟公開法規分開存放，索引也分開
 GLOSSARY_FILE = Path("data/glossary.json")
 # 超過這個長度的條文，依段落再拆。中文比英文精簡：同一批條文，中文約 2.8 萬字、英文約 12.6 萬字元，
 # 所以中文的上限按比例縮小，讓每塊裝的內容量接近，比較中英文時才不會混進「塊的大小不同」這個因素。

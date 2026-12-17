@@ -9,18 +9,33 @@
 import os
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from src import identity
 from src.rag import answer, retrieve
 from src.rag.access import DEFAULT_ROLE, ROLES
 from src.rag.client import make_client
 
-# 本機測試用：模擬登入者的角色。還沒接 Entra ID 的角色，所以線上不要設，所有人都是權限最小的 staff。
-# 角色不能放在 /ask 的請求裡，否則任何人都能自稱法遵
+# 線上（EASY_AUTH=true）：角色來自 Entra ID 的登入資訊，每個請求各自判斷。
+# 本機沒有 Easy Auth：用 USER_ROLE 模擬，沒設就是權限最小的 staff。
+# 角色不能放在 /ask 的請求內容裡，否則任何人都能自稱法遵
+EASY_AUTH = os.environ.get("EASY_AUTH") == "true"
 USER_ROLE = os.environ.get("USER_ROLE", DEFAULT_ROLE)
 if USER_ROLE not in ROLES:
     raise RuntimeError(f"USER_ROLE must be one of {ROLES}, got {USER_ROLE!r}")
+if EASY_AUTH and "USER_ROLE" in os.environ:
+    raise RuntimeError("USER_ROLE is for local use only; unset it when EASY_AUTH=true")
+
+
+def current_role(request):
+    if not EASY_AUTH:
+        return USER_ROLE
+    try:
+        return identity.role_from_headers(request.headers.getlist(identity.HEADER))
+    except identity.NotSignedIn as e:
+        print(f"/ask refused: {e}")
+        raise HTTPException(status_code=401, detail="Sign-in required")
 
 
 # ---- 請求與回應的格式 ----
@@ -43,6 +58,7 @@ class Source(BaseModel):
 class AskResponse(BaseModel):
     answer: str
     sources: list[Source]
+    role: str             # 這次用哪個角色過濾，方便確認權限有沒有設對
     model: str
     model_location: str
 
@@ -71,11 +87,12 @@ def health():
 
 
 @app.post("/ask", response_model=AskResponse)
-def ask(req: AskRequest):
+def ask(req: AskRequest, request: Request):
+    role = current_role(request)      # 放在最前面：沒有登入資訊就不呼叫模型
     client = state["client"]
     try:
         query_vec = retrieve.embed_query(req.question, client=client)
-        hits = retrieve.top_k(query_vec, state["chunks"], k=req.top_k, role=USER_ROLE)
+        hits = retrieve.top_k(query_vec, state["chunks"], k=req.top_k, role=role)
         text, _ = answer.generate(client, answer.build_prompt(req.question, hits))
         text = answer.fix_refusal_language(req.question, text)
     except Exception as e:
@@ -92,5 +109,5 @@ def ask(req: AskRequest):
                definitions_from=c.get("injected_from", []))
         for label, (score, c) in enumerate(hits, start=1)
     ]
-    return AskResponse(answer=text, sources=sources,
+    return AskResponse(answer=text, sources=sources, role=role,
                        model=answer.GEN_MODEL, model_location=answer.GEN_LOCATION)
